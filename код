@@ -1,0 +1,50 @@
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+public class GradeSchool
+{
+    // Словник: номер класу та список учнів
+    private Dictionary<int, List<string>> students = new Dictionary<int, List<string>>();
+
+    // Додавання учня до класу
+    public bool Add(string student, int grade)
+    {
+        // Якщо класу ще немає, створюємо його
+        if (!students.ContainsKey(grade))
+        {
+            students[grade] = new List<string>();
+        }
+
+        // Перевіряємо, чи учень вже є у школі
+        if (students.Values.Any(list => list.Contains(student)))
+        {
+            return false;
+        }
+
+        // Додаємо учня
+        students[grade].Add(student);
+
+        return true;
+    }
+
+    // Отримання всіх учнів школи
+    public IEnumerable<string> Roster()
+    {
+        return students
+            .OrderBy(g => g.Key)
+            .SelectMany(g => g.Value.OrderBy(name => name));
+    }
+
+    // Отримання учнів конкретного класу
+    public IEnumerable<string> Grade(int grade)
+    {
+        if (!students.ContainsKey(grade))
+        {
+            return Enumerable.Empty<string>();
+        }
+
+        return students[grade].OrderBy(name => name);
+    }
+}
